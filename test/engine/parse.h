@@ -20,6 +20,8 @@ along with ccshell; see the file COPYING.  If not see
 <https://www.gnu.org/licenses/>.  
 */
 
+#pragma once
+
 #include <vector>
 #include <functional>
 #include <unordered_map>

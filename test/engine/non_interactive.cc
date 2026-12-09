@@ -20,30 +20,47 @@ along with ccshell; see the file COPYING.  If not see
 <https://www.gnu.org/licenses/>.  
 */
 
+#include "non_interactive.h"
+
 #include <iostream>
 #include <cstdlib>
 #include <fcntl.h>
 #include <unistd.h>
 #include <print>
 #include <sys/wait.h>
+#include "util/io.h"
+#include "util/string.h"
+#include "util/file.h"
 
 using namespace std;
+using namespace ov4;
 
-void child_test()
+namespace test
 {
 
-}
-
-int main(int argc, char **argv)
+int non_interactive(const char *path, const char * const *argv, 
+    const char *stdin_file, 
+    const char *stdout_file, 
+    const char *stderr_file)
 {
-    cout << "hi" << endl;
+    __attribute__((cleanup(fd_cleaner))) 
+        int stdin_fd = -1, stdout_fd = -1, stderr_fd = -1;
 
-    int master_fd;
-    const char *tty_p;
-    if ((master_fd = posix_openpt(O_RDWR | O_NOCTTY)) < 0) return -1;
-    if (grantpt(master_fd) < 0) return -1;
-    if (unlockpt(master_fd) < 0) return -1;
-    if ((tty_p = ptsname(master_fd)) == nullptr) return -1;
+    if (stdin_file == nullptr)
+        stdin_fd = STDIN_FILENO;
+    else
+        if ((stdin_fd = open(stdin_file, O_RDONLY)) < 0) return -1;
+    
+    if (stdout_file == nullptr)
+        stdin_fd = STDOUT_FILENO;
+    else
+        if ((stdout_fd = open(stdout_file, O_WRONLY)) < 0) return -1;
+
+    if (stderr_file == nullptr)
+        stderr_fd = STDERR_FILENO;
+    else
+        if ((stderr_fd = open(stderr_file, O_WRONLY)) < 0) return -1;
+
 
     pid_t pid = fork(); 
     if (pid < 0) return -1;
@@ -51,37 +68,26 @@ int main(int argc, char **argv)
     /* child */
     if (pid == 0)
     {
-        println("child");
+        loggerln("child");
 
         if (setsid() < 0) return -1;
 
-        close(master_fd);
-        int slave_fd;
-        if ((slave_fd = open(tty_p, O_RDWR)) < 0) return -1;
+        if (dup2(stdin_fd, STDIN_FILENO) != STDIN_FILENO) return -1;
+        if (dup2(stdout_fd, STDOUT_FILENO) != STDOUT_FILENO) return -1;
+        if (dup2(stdout_fd, STDERR_FILENO) != STDERR_FILENO) return -1;
 
-        if (dup2(slave_fd, STDIN_FILENO) != STDIN_FILENO) return -1;
-        /* if (dup2(slave_fd, STDOUT_FILENO) != STDOUT_FILENO) return -1; */
-        /* if (dup2(slave_fd, STDERR_FILENO) != STDERR_FILENO) return -1; */
-            
-
-        cerr << "child ready" << endl;
-
-        execvp("cat", nullptr);
-
-        cerr << "child oops" << endl;
+        execve(path, (char**)argv, environ);
 
         return -1;
     }
 
     /* parent */
     println("parent ready");
-
-    
-    string test_str = "hello\n\n";
-    write(master_fd, test_str.c_str(), test_str.size());
     
     sleep(1);
     kill(-pid, SIGINT);
     
     return 0;
 }
+
+};

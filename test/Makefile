@@ -3,6 +3,7 @@ CXX ?= g++
 
 SRC_DIR := engine
 INCLUDE_DIR := engine
+CCSHELL_INCLUDE_DIR := ../include
 BUILD_DIR := build
 
 DEPS_DIR := ../third_party
@@ -12,7 +13,7 @@ TARGET := $(BUILD_DIR)/test_engine
 
 WARNFLAGS := -Wall -Wextra
 
-ALL_CPPFLAGS := -I$(INCLUDE_DIR) -I$(MAGIC_ENUM_DIR)/include -MMD -MP $(CPPFLAGS)
+ALL_CPPFLAGS := -I$(INCLUDE_DIR) -I$(CCSHELL_INCLUDE_DIR) -I$(MAGIC_ENUM_DIR)/include -MMD -MP $(CPPFLAGS)
 ALL_CXXFLAGS := -std=c++23 $(WARNFLAGS) $(OPTFLAGS) $(LTOFLAGS) $(CXXFLAGS)
 ALL_LDFLAGS  := $(OPTFLAGS) $(LTOFLAGS)
 
