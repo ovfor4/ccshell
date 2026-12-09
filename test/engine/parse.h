@@ -28,12 +28,13 @@ along with ccshell; see the file COPYING.  If not see
 namespace test
 {
 
+typedef std::function<bool(const std::string &)> thandler_t;
+
 thandler_t handle_press;
 
-typedef std::function<bool(const std::vector<std::string> &)> thandler_t;
 const std::unordered_map<std::string, thandler_t> thandler_map = 
 {
-    {"PRESS", handle_press},
+    {"press", handle_press},
 };
 
 };
