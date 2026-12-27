@@ -13,7 +13,7 @@ namespace ov4
 class T_unix_file_d;
 class T_unix_file_p;
 
-void fd_cleaner(int *fd_p)
+inline void fd_cleaner(int *fd_p)
 {
     if (fd_p == nullptr || *fd_p == -1) return;
     close(*fd_p);

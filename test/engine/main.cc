@@ -29,6 +29,7 @@ along with ccshell; see the file COPYING.  If not see
 
 #include "non_interactive.h"
 #include "compare.h"
+#include "setup.h"
 
 using namespace std;
 using namespace test;
@@ -42,8 +43,13 @@ int main(int argc, char **argv)
 {
 
     cout << "hi" << endl;
-    non_interactive("/bin/cat", nullptr, "/tmp/stdin", "/tmp/stdout", nullptr);
-    auto res = cmpfile("/tmp/stdout", "/tmp/ans");
+    int wait_ret;
+    cout << setupprog("./uname", "/tmp/ccshell", wait_ret) << endl;
+    return 0;
+
+
+    non_interactive("/bin/cat", nullptr, "/tmp/ccshell/stdin", "/tmp/ccshell/stdout", nullptr);
+    auto res = cmpfile("/tmp/ccshell/stdout", "/tmp/ccshell/ans");
     println("{}", res == cmp_order::EQUAL ? "equal" : "not");
     return 0;
 
