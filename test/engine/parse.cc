@@ -80,4 +80,15 @@ int handle_set(const std::vector<std::string> &v)
     return false;
 }
 
+int handle_declare(const std::vector<std::string> &v)
+{
+    TEST_PARSE_DIE(v.size() != 2 || v[0] != "declare" || v[1].empty(), "declare: error");
+
+    /* if alr exists */
+    if (var.find(v[1]) != var.end())
+        return -1;
+
+    
+}
+
 }

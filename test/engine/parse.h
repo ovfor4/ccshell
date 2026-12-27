@@ -28,17 +28,38 @@ along with ccshell; see the file COPYING.  If not see
 #include <string>
 #include <vector>
 
+#define TEST_PARSE_VERBOSE
+#ifdef TEST_PARSE_VERBOSE
+#include "util/io.h"
+#define TEST_PARSE_LOGGERLN(fmt, ...) (ov4::loggerln(fmt __VA_OPT__(,) __VA_ARGS__),0)
+#else
+#define TEST_PARSE_LOGGERLN(fmt, ...) (0)
+#endif
+
+#define TEST_PARSE_DIE(con, msg) \
+do { \
+if ((con)) \
+{ \
+    TEST_PARSE_LOGGERLN((msg)); \
+    return -1; \
+} \
+} while (0)
+
 namespace test
 {
 
 typedef int (thandler_t)(const std::vector<std::string> &);
 
 thandler_t handle_set;
+thandler_t handle_declare;
 
 inline const std::unordered_map<std::string, std::function<thandler_t>> thandler_map = 
 {
     {"set", handle_set},
+    {"declare", handle_declare},
 };
+
+inline std::unordered_map<std::string, std::string> var;
 
 int parse_s2v(const std::string &s, std::vector<std::string> &v);
 
