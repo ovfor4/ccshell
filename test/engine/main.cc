@@ -28,6 +28,7 @@ along with ccshell; see the file COPYING.  If not see
 #include <sys/wait.h>
 
 #include "non_interactive.h"
+#include "compare.h"
 
 using namespace std;
 using namespace test;
@@ -42,6 +43,8 @@ int main(int argc, char **argv)
 
     cout << "hi" << endl;
     non_interactive("/bin/cat", nullptr, "/tmp/stdin", "/tmp/stdout", nullptr);
+    auto res = cmpfile("/tmp/stdout", "/tmp/ans");
+    println("{}", res == cmp_order::EQUAL ? "equal" : "not");
     return 0;
 
     int master_fd;

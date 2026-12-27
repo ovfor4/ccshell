@@ -54,12 +54,12 @@ int non_interactive(const char *path, const char * const *argv,
     if (stdout_file == nullptr)
         stdin_fd = STDOUT_FILENO;
     else
-        if ((stdout_fd = open(stdout_file, O_WRONLY)) < 0) return -1;
+        if ((stdout_fd = open(stdout_file, O_WRONLY|O_CREAT)) < 0) return -1;
 
     if (stderr_file == nullptr)
         stderr_fd = STDERR_FILENO;
     else
-        if ((stderr_fd = open(stderr_file, O_WRONLY)) < 0) return -1;
+        if ((stderr_fd = open(stderr_file, O_WRONLY|O_CREAT)) < 0) return -1;
 
 
     pid_t pid = fork(); 
@@ -74,8 +74,9 @@ int non_interactive(const char *path, const char * const *argv,
 
         if (dup2(stdin_fd, STDIN_FILENO) != STDIN_FILENO) return -1;
         if (dup2(stdout_fd, STDOUT_FILENO) != STDOUT_FILENO) return -1;
-        if (dup2(stdout_fd, STDERR_FILENO) != STDERR_FILENO) return -1;
+        if (dup2(stderr_fd, STDERR_FILENO) != STDERR_FILENO) return -1;
 
+        loggerln("ready to execve");
         execve(path, (char**)argv, environ);
 
         return -1;
