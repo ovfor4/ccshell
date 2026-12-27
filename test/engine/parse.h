@@ -26,17 +26,20 @@ along with ccshell; see the file COPYING.  If not see
 #include <functional>
 #include <unordered_map>
 #include <string>
+#include <vector>
 
 namespace test
 {
 
-typedef std::function<bool(const std::string &)> thandler_t;
+typedef int (thandler_t)(const std::vector<std::string> &);
 
-thandler_t handle_press;
+thandler_t handle_set;
 
-const std::unordered_map<std::string, thandler_t> thandler_map = 
+inline const std::unordered_map<std::string, std::function<thandler_t>> thandler_map = 
 {
-    {"press", handle_press},
+    {"set", handle_set},
 };
+
+int parse_s2v(const std::string &s, std::vector<std::string> &v);
 
 };

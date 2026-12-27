@@ -30,6 +30,7 @@ along with ccshell; see the file COPYING.  If not see
 #include "non_interactive.h"
 #include "compare.h"
 #include "setup.h"
+#include "parse.h"
 
 using namespace std;
 using namespace test;
@@ -43,60 +44,9 @@ int main(int argc, char **argv)
 {
 
     cout << "hi" << endl;
+    std::vector<std::string> v;
+    parse_s2v("sh \"/path/to/ov4\" \"spa ce\" /path/to/myself", v);
     int wait_ret;
     cout << setupprog("./uname", "/tmp/ccshell", wait_ret) << endl;
-    return 0;
-
-
-    non_interactive("/bin/cat", nullptr, "/tmp/ccshell/stdin", "/tmp/ccshell/stdout", nullptr);
-    auto res = cmpfile("/tmp/ccshell/stdout", "/tmp/ccshell/ans");
-    println("{}", res == cmp_order::EQUAL ? "equal" : "not");
-    return 0;
-
-    int master_fd;
-    const char *tty_p;
-    if ((master_fd = posix_openpt(O_RDWR | O_NOCTTY)) < 0) return -1;
-    if (grantpt(master_fd) < 0) return -1;
-    if (unlockpt(master_fd) < 0) return -1;
-    if ((tty_p = ptsname(master_fd)) == nullptr) return -1;
-
-    pid_t pid = fork(); 
-    if (pid < 0) return -1;
-
-    /* child */
-    if (pid == 0)
-    {
-        println("child");
-
-        if (setsid() < 0) return -1;
-
-        close(master_fd);
-        int slave_fd;
-        if ((slave_fd = open(tty_p, O_RDWR)) < 0) return -1;
-
-        if (dup2(slave_fd, STDIN_FILENO) != STDIN_FILENO) return -1;
-        /* if (dup2(slave_fd, STDOUT_FILENO) != STDOUT_FILENO) return -1; */
-        /* if (dup2(slave_fd, STDERR_FILENO) != STDERR_FILENO) return -1; */
-            
-
-        cerr << "child ready" << endl;
-
-        execvp("cat", nullptr);
-
-        cerr << "child oops" << endl;
-
-        return -1;
-    }
-
-    /* parent */
-    println("parent ready");
-
-    
-    string test_str = "hello\n\n";
-    write(master_fd, test_str.c_str(), test_str.size());
-    
-    sleep(1);
-    kill(-pid, SIGINT);
-    
     return 0;
 }
