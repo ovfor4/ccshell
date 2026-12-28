@@ -19,7 +19,7 @@ move from source to dest
 declare and initialize a variable
 
 .Ic print
-.Ar variable | text
+.Brq Ar variable | text
 .br
 print a variable or a string
 
@@ -33,6 +33,17 @@ print ascii to stdout
 .Ar variable
 .br
 run a shell command, and store stdout to given variable
+
+.Ic cmp
+.Brq Cm num | str
+.Ar x y res
+.br
+compare (
+.Ar y 
+\- 
+.Ar x
+) and store result in 
+.Ar res
 
 .Sh SEE ALSO
 .Xr ccshell 1

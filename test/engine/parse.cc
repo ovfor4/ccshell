@@ -52,10 +52,18 @@ is_var(const std::string &s)
 }
 
 bool 
-is_valid_var(const std::string &s)
+is_valid_var(const std::string &s, 
+    std::pair<const std::string, std::string> **pp)
 {
     if (!is_var(s)) return false;
-    if (var.find(s) == var.end()) return false;
+
+    auto it = var.find(s);
+    if (it == var.end()) 
+    {
+        if (pp != nullptr) *pp = nullptr;
+        return false;
+    }
+    if (pp != nullptr) *pp = &(*it);
     return true;
 }
 
@@ -74,6 +82,34 @@ str2int(const std::string &s, int *dest)
         /* println(stderr, "{}", e.what()); */
         return -1;
     }
+    return 0;
+}
+
+int 
+setvar(const std::string &s, const std::string &content)
+{
+    if (s.empty()) return -1;
+    if (s[0] != '%') return -1;
+    std::pair<const std::string, std::string> *varp = nullptr;
+    if (!is_valid_var(s, &varp)) return -1;
+    varp -> second = content;
+    return 0;
+}
+
+
+int 
+getvar(const std::string &s, std::string &content)
+{
+    if (s.empty() || s[0] != '%')
+    {
+        content = s;
+        return 0;
+    }
+    content.clear();
+    if (!is_valid_var(s)) return -1;
+    std::pair<const std::string, std::string> *varp = nullptr;
+    if (!is_valid_var(s, &varp)) return -1;
+    content = varp -> second;
     return 0;
 }
 
@@ -169,15 +205,7 @@ handle_mov(const std::vector<std::string> &v)
     RETURN_IF(var.find(v[2]) == var.end(), "mov: dest variable not exists");
 
     string source_content;
-    /* if source is variable */
-    if (v[1][0] == '%')
-    {
-        auto it = var.find(v[1]);
-        RETURN_IF(it == var.end(), "mov: source variable not exists");
-        source_content = it -> second;
-    }
-    else
-        source_content = v[1];
+    RETURN_IF(getvar(v[1], source_content) < 0, "mov: is not a valid variable");
 
     var[v[2]] = source_content;
     TEST_PARSE_LOGGERLN("set: {} = {}", v[2], source_content);
@@ -195,7 +223,7 @@ handle_decl(const std::vector<std::string> &v)
     RETURN_IF(v.size() != 2 || v[0] != "decl", "decl: error");
     RETURN_IF(v[1][0] != '%', "decl: must be a valid identifier");
 
-    RETURN_IF(var.find(v[1]) != var.end(), "decl: already exists");
+    RETURN_IF(is_valid_var(v[1]), "decl: already exists");
 
     var[v[1]].clear();
     TEST_PARSE_LOGGERLN("decl: {}", v[1]);
@@ -214,14 +242,7 @@ handle_print(const std::vector<std::string> &v)
     RETURN_IF(v.size() != 2 || v[0] != "print", "print: error");
 
     string content;
-    /* variable */
-    if (is_var(v[1]))
-    {
-        RETURN_IF(!is_valid_var(v[1]), "print: is not a valid variable");
-        content = var[v[1]];
-    }
-    else
-        content = v[1];
+    RETURN_IF(getvar(v[1], content) < 0, "print: is not a valid variable");
     print("{}", content);
     return 0;
 }
@@ -276,6 +297,26 @@ handle_sh(const std::vector<std::string> &v)
     RETURN_IF(ferror(fp) != 0, "sh: fgets error");
 
     var[v[2]] = out;
+    return 0;
+}
+
+/* 
+ * compare 2 items, text/number/variable
+ */
+int
+handle_cmp(const std::vector<std::string> &v)
+{
+    /*
+     * v[0] cmp
+     * v[1] num|str
+     * v[2] x
+     * v[3] y
+     * v[4] res
+     */
+    RETURN_IF(v.size() != 5 || v[0] != "cmp", "cmp: error");
+    RETURN_IF(v[1] != "num" && v[1] != "str", "cmp: unvalid mode");
+    RETURN_IF(!is_valid_var(v[4]), "cmp: result must be variable");
+
     return 0;
 }
 

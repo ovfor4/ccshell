@@ -27,6 +27,7 @@ along with ccshell; see the file COPYING.  If not see
 #include <unordered_map>
 #include <string>
 #include <vector>
+#include <utility>
 
 
 namespace test
@@ -35,8 +36,12 @@ namespace test
 constexpr size_t HANDLE_SHELL_BUFFER_SIZE = 1024;
 
 bool is_var(const std::string &s);
-bool is_valid_var(const std::string &s);
+bool is_valid_var(const std::string &s, 
+    std::pair<const std::string, std::string> **pp = nullptr);
 bool str2int(const std::string &s, int *dest);
+
+int setvar(const std::string &s, const std::string &content);
+int getvar(const std::string &s, std::string &content);
 
 typedef int (thandler_t)(const std::vector<std::string> &);
 
@@ -45,6 +50,7 @@ thandler_t handle_decl;
 thandler_t handle_print;
 thandler_t handle_print_ascii;
 thandler_t handle_sh;
+thandler_t handle_cmp;
 
 inline const std::unordered_map<std::string, std::function<thandler_t>> thandler_map = 
 {
@@ -53,6 +59,7 @@ inline const std::unordered_map<std::string, std::function<thandler_t>> thandler
     {"print", handle_print},
     {"print_ascii", handle_print_ascii},
     {"sh", handle_sh},
+    {"cmp", handle_cmp},
 };
 
 inline std::unordered_map<std::string, std::string> var;
