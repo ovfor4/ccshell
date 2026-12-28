@@ -125,7 +125,8 @@ int handle_set(const std::vector<std::string> &v)
  */
 int handle_declare(const std::vector<std::string> &v)
 {
-    RETURN_IF(v.size() != 2 || v[0] != "declare" || v[1].empty(), "declare: error");
+    RETURN_IF(v.size() != 2 || v[0] != "declare" || v[1].size() <= 1, "declare: error");
+    RETURN_IF(v[1][0] != '%', "declare: must be a valid identifier");
 
     RETURN_IF(var.find(v[1]) != var.end(), "declare: already exists");
 
