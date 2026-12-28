@@ -59,6 +59,24 @@ is_valid_var(const std::string &s)
     return true;
 }
 
+bool
+str2int(const std::string &s, int *dest)
+{
+    if (dest != nullptr) *dest = 0;
+    try 
+    {
+        size_t pos = 0;
+        int num = stoi(s, &pos);
+        if (pos != s.size()) return -1;
+        if (dest != nullptr) *dest = num;
+    } catch (exception &e)
+    {
+        /* println(stderr, "{}", e.what()); */
+        return -1;
+    }
+    return 0;
+}
+
 /* 
  * parse and execute instruction file
  */
@@ -216,16 +234,8 @@ int
 handle_print_ascii(const std::vector<std::string> &v)
 {
     RETURN_IF(v.size() != 2 || v[0] != "print_ascii", "print_ascii: error");
-    int num = -1;
-    try 
-    {
-        num = stoi(v[1]);
-    } catch (exception &e)
-    {
-        println("{}", e.what());
-        return -1;
-    }
-
+    int num = 0;
+    RETURN_IF(!str2int(v[1], &num), "handle_print_ascii: invalid number");
     RETURN_IF(num < 0 || num >= 128, "print_ascii: not valid ASCII");
     print("{}", (char)(num));
     return 0;

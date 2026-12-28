@@ -36,6 +36,7 @@ constexpr size_t HANDLE_SHELL_BUFFER_SIZE = 1024;
 
 bool is_var(const std::string &s);
 bool is_valid_var(const std::string &s);
+bool str2int(const std::string &s, int *dest);
 
 typedef int (thandler_t)(const std::vector<std::string> &);
 
