@@ -40,18 +40,18 @@ bool is_valid_var(const std::string &s);
 typedef int (thandler_t)(const std::vector<std::string> &);
 
 thandler_t handle_mov;
-thandler_t handle_declare;
+thandler_t handle_decl;
 thandler_t handle_print;
 thandler_t handle_print_ascii;
-thandler_t handle_shell;
+thandler_t handle_sh;
 
 inline const std::unordered_map<std::string, std::function<thandler_t>> thandler_map = 
 {
     {"mov", handle_mov},
-    {"declare", handle_declare},
+    {"decl", handle_decl},
     {"print", handle_print},
     {"print_ascii", handle_print_ascii},
-    {"shell", handle_shell},
+    {"sh", handle_sh},
 };
 
 inline std::unordered_map<std::string, std::string> var;

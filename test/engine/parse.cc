@@ -172,15 +172,15 @@ handle_mov(const std::vector<std::string> &v)
  * Upon successful completion, non-negative is returned
  */
 int 
-handle_declare(const std::vector<std::string> &v)
+handle_decl(const std::vector<std::string> &v)
 {
-    RETURN_IF(v.size() != 2 || v[0] != "declare", "declare: error");
-    RETURN_IF(v[1][0] != '%', "declare: must be a valid identifier");
+    RETURN_IF(v.size() != 2 || v[0] != "decl", "decl: error");
+    RETURN_IF(v[1][0] != '%', "decl: must be a valid identifier");
 
-    RETURN_IF(var.find(v[1]) != var.end(), "declare: already exists");
+    RETURN_IF(var.find(v[1]) != var.end(), "decl: already exists");
 
     var[v[1]].clear();
-    TEST_PARSE_LOGGERLN("declare: {}", v[1]);
+    TEST_PARSE_LOGGERLN("decl: {}", v[1]);
     
     return 0;
 }
@@ -243,16 +243,16 @@ pclose_cleaner(FILE **stream_p)
  * syntax: shell <command> <variable>
  */
 int
-handle_shell(const std::vector<std::string> &v)
+handle_sh(const std::vector<std::string> &v)
 {
     /*
-     * v[0] shell
+     * v[0] sh
      * v[1] command
      * v[2] variable
      */
-    RETURN_IF(v.size() != 3 || v[0] != "shell", "shell: error");
-    RETURN_IF(v[1].empty(), "shell: command is empty");
-    RETURN_IF(!is_valid_var(v[2]), "shell: not a valid variable");
+    RETURN_IF(v.size() != 3 || v[0] != "sh", "sh: error");
+    RETURN_IF(v[1].empty(), "sh: command is empty");
+    RETURN_IF(!is_valid_var(v[2]), "sh: not a valid variable");
 
     __attribute__((cleanup(pclose_cleaner))) FILE *fp = nullptr;
     RETURN_IF((fp = popen(v[1].c_str(), "r")) == nullptr, 
@@ -263,7 +263,7 @@ handle_shell(const std::vector<std::string> &v)
     while (fgets(buf, HANDLE_SHELL_BUFFER_SIZE, fp) != nullptr)
         out += buf;
 
-    RETURN_IF(ferror(fp) != 0, "shell: fgets error");
+    RETURN_IF(ferror(fp) != 0, "sh: fgets error");
 
     var[v[2]] = out;
     return 0;

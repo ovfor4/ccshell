@@ -1,0 +1,38 @@
+.\" Copyright (c) _ov4. All rights reserved.
+.Dd Dec 28, 2026
+.Dt CCSHTEST 7
+.Sh NAME
+.Nm ccshtest
+.Nd ccshell test engine
+
+.Sh DESCRIPTION
+
+.Ic mov
+.Ar source
+.Ar dest
+.br
+move from source to dest
+
+.Ic decl
+.Ar variable
+.br
+declare and initialize a variable
+
+.Ic print
+.Ar variable | text
+.br
+print a variable or a string
+
+.Ic print_ascii
+.Ar ASCII_number
+.br
+print ascii to stdout
+
+.Ic sh
+.Ar command
+.Ar variable
+.br
+run a shell command, and store stdout to given variable
+
+.Sh SEE ALSO
+.Xr ccshell 1
