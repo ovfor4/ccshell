@@ -32,6 +32,8 @@ along with ccshell; see the file COPYING.  If not see
 namespace test
 {
 
+constexpr size_t HANDLE_SHELL_BUFFER_SIZE = 1024;
+
 bool is_var(const std::string &s);
 bool is_valid_var(const std::string &s);
 
@@ -41,6 +43,7 @@ thandler_t handle_mov;
 thandler_t handle_declare;
 thandler_t handle_print;
 thandler_t handle_print_ascii;
+thandler_t handle_shell;
 
 inline const std::unordered_map<std::string, std::function<thandler_t>> thandler_map = 
 {
@@ -48,6 +51,7 @@ inline const std::unordered_map<std::string, std::function<thandler_t>> thandler
     {"declare", handle_declare},
     {"print", handle_print},
     {"print_ascii", handle_print_ascii},
+    {"shell", handle_shell},
 };
 
 inline std::unordered_map<std::string, std::string> var;
