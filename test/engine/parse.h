@@ -40,12 +40,14 @@ typedef int (thandler_t)(const std::vector<std::string> &);
 thandler_t handle_mov;
 thandler_t handle_declare;
 thandler_t handle_print;
+thandler_t handle_print_ascii;
 
 inline const std::unordered_map<std::string, std::function<thandler_t>> thandler_map = 
 {
     {"mov", handle_mov},
     {"declare", handle_declare},
-    {"print", handle_print}
+    {"print", handle_print},
+    {"print_ascii", handle_print_ascii},
 };
 
 inline std::unordered_map<std::string, std::string> var;

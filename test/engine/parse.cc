@@ -24,6 +24,7 @@ along with ccshell; see the file COPYING.  If not see
 
 #include <print>
 #include <fstream>
+#include <exception>
 
 #include "util/die.h"
 
@@ -202,7 +203,26 @@ handle_print(const std::vector<std::string> &v)
     }
     else
         content = v[1];
-    println("{}", content);
+    print("{}", content);
+    return 0;
+}
+
+int
+handle_print_ascii(const std::vector<std::string> &v)
+{
+    RETURN_IF(v.size() != 2 || v[0] != "print_ascii", "print_ascii: error");
+    int num = -1;
+    try 
+    {
+        num = stoi(v[1]);
+    } catch (exception &e)
+    {
+        println("{}", e.what());
+        return -1;
+    }
+
+    RETURN_IF(num < 0 || num >= 128, "print_ascii: not valid ASCII");
+    print("{}", (char)(num));
     return 0;
 }
 
