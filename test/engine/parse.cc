@@ -23,11 +23,50 @@ along with ccshell; see the file COPYING.  If not see
 #include "parse.h"
 
 #include <print>
+#include <fstream>
+
+#include "util/die.h"
+
+#define TEST_PARSE_VERBOSE
+#ifdef TEST_PARSE_VERBOSE
+#include "util/io.h"
+#define TEST_PARSE_LOGGERLN(fmt, ...) (ov4::loggerln(fmt __VA_OPT__(,) __VA_ARGS__),0)
+#else
+#define TEST_PARSE_LOGGERLN(fmt, ...) (0)
+#endif
+
 
 using namespace std;
 
 namespace test
 {
+
+/* 
+ * parse and execute instruction file
+ */
+int 
+exefile(const std::string &path)
+{
+    fstream f(path, ios::in);
+
+    RETURN_IF(!f.good(), "exefile: file is not good");
+
+    while (true)
+    {
+        if (f.eof()) return 0;
+        string line;
+        getline(f, line);
+        RETURN_IF(f.bad(), "exefile: file is bad");
+        if (line.empty()) continue;
+
+        vector<string> v;
+        RETURN_IF(parse_s2v(line, v) < 0, "exefile: parse error");
+        if (v.empty()) continue;
+        auto it = thandler_map.find(v[0]);
+        RETURN_IF(it == thandler_map.end(), "exefile: unknown command");
+        RETURN_IF((it->second)(v) < 0, "exefile: error in thandler_map\'s functions");
+    }
+}
 
 /* 
  * parse string to vector
@@ -80,15 +119,20 @@ int handle_set(const std::vector<std::string> &v)
     return false;
 }
 
+/* 
+ * declare and initialize a var
+ * Upon successful completion, non-negative is returned
+ */
 int handle_declare(const std::vector<std::string> &v)
 {
-    TEST_PARSE_DIE(v.size() != 2 || v[0] != "declare" || v[1].empty(), "declare: error");
+    RETURN_IF(v.size() != 2 || v[0] != "declare" || v[1].empty(), "declare: error");
 
-    /* if alr exists */
-    if (var.find(v[1]) != var.end())
-        return -1;
+    RETURN_IF(var.find(v[1]) != var.end(), "declare: already exists");
 
+    TEST_PARSE_LOGGERLN("declare: {}", v[1]);
+    var[v[1]].clear();
     
+    return 0;
 }
 
 }

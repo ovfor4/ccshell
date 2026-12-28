@@ -46,7 +46,8 @@ int main(int argc, char **argv)
     cout << "hi" << endl;
     std::vector<std::string> v;
     parse_s2v("sh \"/path/to/ov4\" \"spa ce\" /path/to/myself", v);
-    int wait_ret;
-    cout << setupprog("./uname", "/tmp/ccshell", wait_ret) << endl;
+    exefile("/tmp/control");
+    /* int wait_ret;
+    cout << setupprog("./uname", "/tmp/ccshell", wait_ret) << endl; */
     return 0;
 }
