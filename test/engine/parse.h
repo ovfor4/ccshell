@@ -32,15 +32,20 @@ along with ccshell; see the file COPYING.  If not see
 namespace test
 {
 
+bool is_var(const std::string &s);
+bool is_valid_var(const std::string &s);
+
 typedef int (thandler_t)(const std::vector<std::string> &);
 
-thandler_t handle_set;
+thandler_t handle_mov;
 thandler_t handle_declare;
+thandler_t handle_print;
 
 inline const std::unordered_map<std::string, std::function<thandler_t>> thandler_map = 
 {
-    {"set", handle_set},
+    {"mov", handle_mov},
     {"declare", handle_declare},
+    {"print", handle_print}
 };
 
 inline std::unordered_map<std::string, std::string> var;

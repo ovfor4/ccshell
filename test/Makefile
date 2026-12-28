@@ -11,23 +11,7 @@ MAGIC_ENUM_DIR := $(DEPS_DIR)/magic_enum
 
 TARGET := $(BUILD_DIR)/test_engine
 
-WARNFLAGS := -Wall -Wextra
-
-ALL_CPPFLAGS := -I$(INCLUDE_DIR) -I$(CCSHELL_INCLUDE_DIR) -I$(MAGIC_ENUM_DIR)/include -MMD -MP $(CPPFLAGS)
-ALL_CXXFLAGS := -std=c++23 $(WARNFLAGS) $(OPTFLAGS) $(LTOFLAGS) $(CXXFLAGS)
-ALL_LDFLAGS  := $(OPTFLAGS) $(LTOFLAGS)
-
-TARGET_OS ?= $(shell uname -s)
-
-ALL_LDFLAGS += $(LDFLAGS) $(EXTRA_LDFLAGS)
-
-SRCS := $(shell find $(SRC_DIR) -name '*.cc')
-OBJS := $(SRCS:%=$(BUILD_DIR)/%.o)
-DEPS := $(OBJS:.o=.d)
-
-ifeq ($(MAKELEVEL),0)
-	MAKEFLAGS += -j8
-endif
+WARNFLAGS := -Wall -Wextra -Werror
 
 #   make                # release：-O3 + LTO
 #   make DEBUG=1        # debug: -Og -g3 and no LTO
@@ -35,6 +19,7 @@ endif
 DEBUG  ?= 0
 LTO    ?= 1
 STATIC ?= 0
+TARGET_OS ?= $(shell uname -s)
 
 ifeq ($(DEBUG),0)
     # release
@@ -46,10 +31,14 @@ else
     OPTFLAGS += -ggdb3 -fno-omit-frame-pointer -fno-inline -D_GLIBCXX_ASSERTIONS
 endif
 
+ifeq ($(MAKELEVEL),0)
+	MAKEFLAGS += -j8
+endif
+
+
 ifeq ($(LTO),1)
     LTOFLAGS := -flto=auto
 endif
-
 
 ifeq ($(STATIC),1)
     ifeq ($(TARGET_OS),Linux)
@@ -60,6 +49,19 @@ ifeq ($(STATIC),1)
         # empty
     endif
 endif
+
+ALL_CPPFLAGS := -I$(INCLUDE_DIR) -I$(CCSHELL_INCLUDE_DIR) -I$(MAGIC_ENUM_DIR)/include -MMD -MP $(CPPFLAGS)
+ALL_CXXFLAGS := -std=c++23 $(WARNFLAGS) $(OPTFLAGS) $(LTOFLAGS) $(CXXFLAGS)
+ALL_LDFLAGS  := $(OPTFLAGS) $(LTOFLAGS)
+
+
+ALL_LDFLAGS += $(LDFLAGS) $(EXTRA_LDFLAGS)
+
+SRCS := $(shell find $(SRC_DIR) -name '*.cc')
+OBJS := $(SRCS:%=$(BUILD_DIR)/%.o)
+DEPS := $(OBJS:.o=.d)
+
+
 
 
 $(TARGET): $(OBJS)

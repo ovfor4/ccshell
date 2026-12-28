@@ -41,6 +41,22 @@ using namespace std;
 namespace test
 {
 
+bool 
+is_var(const std::string &s)
+{
+    if (s.empty()) return false;
+    if (s[0] != '%') return false;
+    return true;
+}
+
+bool 
+is_valid_var(const std::string &s)
+{
+    if (!is_var(s)) return false;
+    if (var.find(s) == var.end()) return false;
+    return true;
+}
+
 /* 
  * parse and execute instruction file
  */
@@ -114,25 +130,79 @@ int parse_s2v(const std::string &s, std::vector<std::string> &v)
     return 0;
 }
 
-int handle_set(const std::vector<std::string> &v)
+/*
+ * move from source to dest
+ * syntax: mov <source> <dest>
+ * Upon successful completion, non-negative is returned
+ */
+int 
+handle_mov(const std::vector<std::string> &v)
 {
-    return false;
+    /* 
+     * v[0] mov
+     * v[1] source
+     * v[2] dest
+     */
+    RETURN_IF(v.size() != 3 || v[0] != "mov", "mov: error");
+    RETURN_IF(v[1].empty() || v[2].empty(), "mov: cannot be empty");
+    RETURN_IF(v[2][0] != '%', "mov: dest must be a valid variable");
+    RETURN_IF(var.find(v[2]) == var.end(), "mov: dest variable not exists");
+
+    string source_content;
+    /* if source is variable */
+    if (v[1][0] == '%')
+    {
+        auto it = var.find(v[1]);
+        RETURN_IF(it == var.end(), "mov: source variable not exists");
+        source_content = it -> second;
+    }
+    else
+        source_content = v[1];
+
+    var[v[2]] = source_content;
+    TEST_PARSE_LOGGERLN("set: {} = {}", v[2], source_content);
+
+    return 0;
 }
 
 /* 
- * declare and initialize a var
+ * declare and initialize a variable
  * Upon successful completion, non-negative is returned
  */
-int handle_declare(const std::vector<std::string> &v)
+int 
+handle_declare(const std::vector<std::string> &v)
 {
-    RETURN_IF(v.size() != 2 || v[0] != "declare" || v[1].size() <= 1, "declare: error");
+    RETURN_IF(v.size() != 2 || v[0] != "declare", "declare: error");
     RETURN_IF(v[1][0] != '%', "declare: must be a valid identifier");
 
     RETURN_IF(var.find(v[1]) != var.end(), "declare: already exists");
 
-    TEST_PARSE_LOGGERLN("declare: {}", v[1]);
     var[v[1]].clear();
+    TEST_PARSE_LOGGERLN("declare: {}", v[1]);
     
+    return 0;
+}
+
+/* 
+ * print a variable or a string
+ * syntax: print <variable>
+ * Upon successful completion, non-negative is returned
+ */
+int 
+handle_print(const std::vector<std::string> &v)
+{
+    RETURN_IF(v.size() != 2 || v[0] != "print", "print: error");
+
+    string content;
+    /* variable */
+    if (is_var(v[1]))
+    {
+        RETURN_IF(!is_valid_var(v[1]), "print: is not a valid variable");
+        content = var[v[1]];
+    }
+    else
+        content = v[1];
+    println("{}", content);
     return 0;
 }
 
