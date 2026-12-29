@@ -23,12 +23,22 @@ along with ccshell; see the file COPYING.  If not see
 #pragma once
 
 #include <print>
+#include "util/io.h"
 
 #define RETURN_IF(con, ...) \
 do { \
 if ((con)) \
 { \
     std::println(__VA_ARGS__); \
+    return -1; \
+} \
+} while (0)
+
+#define D_RETURN_IF(con, ...) \
+do { \
+if ((con)) \
+{ \
+    ov4::logger(__VA_ARGS__); \
     return -1; \
 } \
 } while (0)

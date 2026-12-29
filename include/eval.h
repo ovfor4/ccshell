@@ -19,10 +19,11 @@ struct T_pipe
 };
 inline T_pipe T_pipe_not_pipe;
 
-int eval_exe(const std::string &s, bool is_async);
-int eval_exe(const std::string &s, bool is_async, const T_lexer *lexer_instance, size_t i, const T_pipe &pi = T_pipe_not_pipe);
-int eval_tree_cd(size_t i, const T_lexer &lexer_instance, bool inside_subshell, T_pipe pi = T_pipe_not_pipe);
 void eval(const std::string &s);
+int eval_node(const T_lexer &lexer, size_t i);
+int eval_body(const T_lexer &lexer, size_t i);
+int eval_cmd(const std::string &s);
+int fork_foreground(const std::string &cmdline);
 void eval_err(int err);
 
 }

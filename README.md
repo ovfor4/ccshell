@@ -34,7 +34,7 @@ A fantastic line editor has been DONE, and the only things left are pipeline and
 
 ```sh
 git submodule init && git submodule update
-autoreconf -fi && ./configure CC=gcc-16 CXX=g++-16
+autoreconf -fi && ./configure CC=gcc-16 CXX=g++-16 # --enable-debug
 make clean && make
 ```
 
