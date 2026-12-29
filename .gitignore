@@ -93,8 +93,10 @@ src/test.cc
 /depcomp
 /install-sh
 /Makefile*
+/makefile*
 /missing
 /*.mk
 /*.scan
+/ccshell
 !/*.ac
 !/*.am

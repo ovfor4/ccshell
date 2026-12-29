@@ -16,6 +16,7 @@ m4_syscmd([
 ])
 
 AC_CONFIG_SRCDIR([src/main.cc])
+AX_ENABLE_BUILDDIR([build])
 AM_INIT_AUTOMAKE([foreign subdir-objects])
 AC_CONFIG_HEADERS([include/config.h])
 
