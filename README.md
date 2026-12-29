@@ -33,8 +33,9 @@ A fantastic line editor has been DONE, and the only things left are pipeline and
 (clang doesn't work well, don't use it!)
 
 ```sh
-make magic-enum # download dependencies
-make # build project
+git submodule init && git submodule update
+autoreconf -fi && ./configure CC=gcc-16 CXX=g++-16
+make clean && make
 ```
 
 ## Usage
@@ -45,13 +46,6 @@ Or just run without any options
 
 ```sh
 build/ccshell
-```
-
-## Development 
-
-ignore the test file (deprecated)
-```sh
-git update-index --skip-worktree src/test.cc
 ```
 
 ## Legal info
