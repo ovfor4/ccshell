@@ -19,7 +19,10 @@
 #include "lang_analysis/lexer_class.h"
 #include "lang_analysis/ast.h"
 #include "lang_analysis/token.h"
+#include "lang_analysis/parseline.h"
+#include "memory.h"
 #include "signal_handler.h"
+#include "util/die.h"
 
 using namespace std;
 
@@ -140,15 +143,14 @@ eval_node(const T_lexer &lexer, size_t i)
         /* child */
         if (pid == 0)
         {
-            /* TODO: possible race? */
-            exit(eval_body(lexer, i));
+            /* don't flush again */
+            _exit(eval_body(lexer, i));
         }
 
         /* parent */
         RETURN_IF(pid < 0, "eval_node: fail to fork_foreground");
 
-        /* TODO: return value of child */
-        return 0;
+        return exit_code;
     }
 
     /* normal */
@@ -215,8 +217,8 @@ eval_cmd(const std::string &s)
     }
 
     /* parent */
-    /* TODO: return value */
-    return 0;
+    RETURN_IF(pid < 0, "eval_cmd: fail to fork_foreground");
+    return exit_code;
 }
 
 }
