@@ -23,6 +23,7 @@
 #include "memory.h"
 #include "signal_handler.h"
 #include "util/die.h"
+#include "ground.h"
 
 using namespace std;
 
@@ -57,7 +58,7 @@ eval(const string &s)
         return;
     }
 
-    eval_node(lexer_instance, 0);
+    eval_node(lexer_instance, 0, ground_t::FORE);
     return;
 }
 
@@ -65,9 +66,9 @@ eval(const string &s)
  * fork and register job
  */
 int 
-fork_foreground(const std::string &cmdline)
+fork_n_job(const std::string &cmdline, ground_t ground)
 {
-    loggerln("fork_foreground: {}", cmdline);
+    loggerln("fork_n_job: {}", cmdline);
 
     /* 
      * block_io signals can stop shell
@@ -90,7 +91,7 @@ fork_foreground(const std::string &cmdline)
     {
         setpgid(0, 0);
         /* TODO */
-        tcsetpgrp(tty_fd, getpgrp());
+        if (ground == ground_t::FORE) tcsetpgrp(tty_fd, getpgrp());
         sigprocmask(SIG_SETMASK, &prev, nullptr);
 
         /* 
@@ -110,7 +111,7 @@ fork_foreground(const std::string &cmdline)
     {
         sigprocmask(SIG_SETMASK, &prev, NULL); 
         sigprocmask(SIG_UNBLOCK, &block_io, nullptr);
-        loggerln("fork_foreground: fail to fork");
+        loggerln("fork_n_job: fail to fork");
         return -1;
     }
 
@@ -118,10 +119,16 @@ fork_foreground(const std::string &cmdline)
 
     addjob(pid, FG, cmdline.c_str());
 
-    sigset_t prev_with_sigchld_blocked = prev;
-    sigaddset(&prev_with_sigchld_blocked, SIGCHLD);
-    sigprocmask(SIG_SETMASK, &prev_with_sigchld_blocked, NULL);
-    waitfg(pid);
+    /* async background task returns immediately */
+    if (ground == ground_t::FORE) 
+    {
+        sigset_t prev_with_sigchld_blocked = prev;
+        sigaddset(&prev_with_sigchld_blocked, SIGCHLD);
+        sigprocmask(SIG_SETMASK, &prev_with_sigchld_blocked, NULL);
+        waitfg(pid);
+    }
+
+    /* restore signals */
     sigprocmask(SIG_SETMASK, &prev, NULL); 
     sigprocmask(SIG_UNBLOCK, &block_io, nullptr);
 
@@ -133,46 +140,55 @@ fork_foreground(const std::string &cmdline)
  * returns return value of command
  */
 int 
-eval_node(const T_lexer &lexer, size_t i)
+eval_node(const T_lexer &lexer, size_t i, ground_t ground)
 {
     /* subshell */
     if (lexer.ast[i].subshell)
     {
-        pid_t pid = fork_foreground("__SUBSHELL__");
+        pid_t pid = fork_n_job("__SUBSHELL__", ground);
 
         /* child */
         if (pid == 0)
         {
             /* don't flush again */
-            _exit(eval_body(lexer, i));
+            _exit(eval_body(lexer, i, ground_t::FORE));
         }
 
         /* parent */
-        RETURN_IF(pid < 0, "eval_node: fail to fork_foreground");
+        RETURN_IF(pid < 0, "eval_node: fail to fork_n_job");
 
         return exit_code;
     }
 
     /* normal */
-    return eval_body(lexer, i);
+    return eval_body(lexer, i, ground);
 }
 
 /*
- * traverse AST
+ * traverse AST,
+ * and check token types
  */
 int 
-eval_body(const T_lexer &lexer, size_t i)
+eval_body(const T_lexer &lexer, size_t i, ground_t ground)
 {
     auto &cur = lexer.ast[i];
     if (cur.token_type == TEXT)
     {
-        return eval_cmd(cur.command_text);
+        return eval_cmd(cur.command_text, ground);
+    }
+    
+    if (cur.token_type == ASYNC)
+    {
+        loggerln("eval_body: ASYNC");
+        eval_node(lexer, cur.left, ground_t::BACK);
+        /* async always returns 0 */
+        return 0;
     }
 
     int ret = -1;
     if (cur.left != string::npos)
     {
-        ret = eval_node(lexer, cur.left);
+        ret = eval_node(lexer, cur.left, ground_t::FORE);
     }
     if (cur.right != string::npos)
     {
@@ -180,7 +196,7 @@ eval_body(const T_lexer &lexer, size_t i)
             (cur.token_type == LOGIC_AND && ret == 0) || 
             (cur.token_type == LOGIC_OR && ret != 0) ||
             (cur.token_type == SEMICOLON))
-            return eval_node(lexer, cur.right);
+            return eval_node(lexer, cur.right, ground_t::FORE);
         
         /* if right child isn't executed, left return value is returned */
         return ret;
@@ -193,7 +209,7 @@ eval_body(const T_lexer &lexer, size_t i)
  * return value of child ("actual command") is returned
  */
 int 
-eval_cmd(const std::string &s)
+eval_cmd(const std::string &s, ground_t ground)
 {
     __attribute__((cleanup(cleanup_free_argv))) char **argv = parseline(s);
     if (argv == nullptr || argv[0] == nullptr)
@@ -204,7 +220,7 @@ eval_cmd(const std::string &s)
     if (exe_bultin_command(argv)) return 0;
 
     /* external command */
-    pid_t pid = fork_foreground(s);
+    pid_t pid = fork_n_job(s, ground);
 
     /* child */
     if (pid == 0)
@@ -217,7 +233,7 @@ eval_cmd(const std::string &s)
     }
 
     /* parent */
-    RETURN_IF(pid < 0, "eval_cmd: fail to fork_foreground");
+    RETURN_IF(pid < 0, "eval_cmd: fail to fork_n_job");
     return exit_code;
 }
 

@@ -6,7 +6,6 @@
 #include "util/string.h"
 #include "util/color.h"
 #include "util/option_parse.h"
-#include "eval.h"
 #include "global.h"
 #include "ground.h"
 #include "signal_handler.h"

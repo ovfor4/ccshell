@@ -13,6 +13,12 @@
 namespace ov4
 {
 
+enum class ground_t
+{
+    FORE,
+    BACK,
+};
+
 extern pid_t shell_pgid;
 extern int tty_fd;
 

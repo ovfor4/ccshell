@@ -15,6 +15,7 @@
 #include "test.h"
 #include "line/line_editor.h"
 #include "signal_handler.h"
+#include "eval.h"
 
 using namespace std;
 using namespace ov4;
