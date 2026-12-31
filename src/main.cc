@@ -59,8 +59,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char **argv)
         string s = line_editor_instance.readline(len);
         disable_raw();
         process_signal();
-        cout << "\n\n\n\n" << endl;
-        cout << s << endl;
+        cout << endl;
         if (s == "quit")
             break;
         eval(s.c_str());

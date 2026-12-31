@@ -17,7 +17,7 @@ void waitfg(pid_t pid)
     // get current blocked signals
     sigprocmask(0, nullptr, &prev_with_sigchld_unblocked);
     sigdelset(&prev_with_sigchld_unblocked, SIGCHLD);
-    LOG << "waiting for pid "<< fgpid() << endl;
+    loggerln("waitfg: waiting for pid {} ", fgpid());
     while (fgpid() != 0)
         sigsuspend(&prev_with_sigchld_unblocked);
 
@@ -25,7 +25,7 @@ void waitfg(pid_t pid)
     tcsetpgrp(tty_fd, shell_pgid);
     sigprocmask(SIG_BLOCK, &block_io, nullptr);
 
-    LOG << "finished fg " << endl;
+    loggerln("waitfg: finished fg ");
     return;
 }
 
@@ -77,7 +77,7 @@ void do_bgfg(char **argv)
         block_all(&prev);
         if (strcmp(argv[0], "fg") == 0) // fg
         {
-            LOG << "fg" << endl;
+            loggerln("do_bgfg: fg");
             j->state = FG;
             
             sigset_t prev_with_sigchld_blocked = prev;
@@ -100,7 +100,7 @@ void do_bgfg(char **argv)
             sigprocmask(SIG_SETMASK, &prev, NULL);
         } else // bg
         {
-            LOG << "bg" << endl;
+            loggerln("do_bgfg: bg");
             j->state = BG;
             kill(-(j->pid), SIGCONT);
             sigprocmask(SIG_SETMASK, &prev, NULL);

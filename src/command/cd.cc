@@ -23,7 +23,7 @@ void cd(char **argv)
     if (argv == nullptr) return;
     if (argv[1] == nullptr) 
     {
-        cout << "cd: requires path" << endl;
+        cout << "usage: cd <path>" << endl;
         return;
     }
     int ret = ov4::set_current_dir(argv[1]);

@@ -21,7 +21,7 @@ string find_cmd(const char * s)
 string find_cmd(const string &s)
 {
     string unified = path_unifier(s, true);
-    LOG << unified << endl;
+    loggerln("find_cmd: {}", unified);
     return unified;
 }
 

@@ -23,7 +23,7 @@ AC_CONFIG_HEADERS([include/config.h])
 # debug/release
 AC_ARG_ENABLE([debug], [AS_HELP_STRING([--enable-debug], [debug build])])
 AS_IF([test "x$enable_debug" = xyes],
-      [OPTFLAGS="-O0 -ggdb3 -fno-omit-frame-pointer -fno-inline -D_GLIBCXX_ASSERTIONS"],
+      [OPTFLAGS="-O0 -ggdb3 -fno-omit-frame-pointer -fno-inline -D_GLIBCXX_ASSERTIONS -DGLOBAL_DEBUG"],
       [OPTFLAGS="-O3 -DNDEBUG -flto=auto"])
 AC_SUBST([OPTFLAGS])
 : ${CXXFLAGS=}

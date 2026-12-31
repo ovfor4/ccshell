@@ -17,16 +17,16 @@ void v(string s)
     if (s == "" || s == "true" || s == "1")
     {
         ov4::verbose = true;
-        LOG << "verbose = true" << endl;
+        loggerln("v: verbose = true");
         return;
     }
     if (s == "false" || s == "0")
     {
         ov4::verbose = false;
-        LOG << "verbose = flase" << endl;
+       loggerln("v: verbose = false");
         return;
     }
-    LOG << "-v: invalid value" << endl;
+    loggerln("v: -v: invalid value");
 }
 
 void p(string s)
@@ -34,16 +34,16 @@ void p(string s)
     if (s == "" || s == "true" || s == "1")
     {
         ov4::emit_prompt = true;
-        LOG << "emit_prompt = true" << endl;
+        loggerln("p: emit_prompt = true");
         return;
     }
     if (s == "false" || s == "0")
     {
         ov4::emit_prompt = false;
-        LOG << "emit_prompt = flase" << endl;
+        loggerln("p: emit_prompt = false");
         return;
     }
-    LOG << "-p: invalid value" << endl;
+    loggerln("p: -p: invalid value");
 }
 
 

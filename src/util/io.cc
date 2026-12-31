@@ -46,14 +46,18 @@ void reverse(char *str, int length)
 void safe_debug(const char *s, bool ignore_wrap)
 {
     int errno_old = errno;
-    if (verbose && GLOBAL_DEBUG) safe_print(s, ignore_wrap);
+#ifdef GLOBAL_DEBUG
+    if (verbose) safe_print(s, ignore_wrap);
+#endif
     errno = errno_old;
 }
 
 void safe_debug(int x)
 {
     int errno_old = errno;
-    if (verbose && GLOBAL_DEBUG) safe_print(x);
+#ifdef GLOBAL_DEBUG
+    if (verbose) safe_print(x);
+#endif
     errno = errno_old;
 }
 

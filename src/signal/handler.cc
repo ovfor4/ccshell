@@ -25,7 +25,8 @@ void process_signal()
 
 void process_sigchld()
 {
-    print("hi\r\n");
+    /* TODO: what? */
+    /* print("hi\r\n"); */
     fflush(stdout);
 }
 

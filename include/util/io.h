@@ -106,43 +106,45 @@ void safe_output(T x, T_arg ...arg)
 template <typename ...T_arg>
 void safe_logger(T_arg ...arg)
 {
-    int errno_old = errno;
+#ifdef GLOBAL_DEBUG
 
+    int errno_old = errno;
     if (GLOBAL_DEBUG && verbose)
     {
         safe_output(arg...);
     }
-
     errno = errno_old;
+
+#endif
 }
 
 void unix_error(const char *msg);
 void app_error(const char *msg);
 
 template<class ...Args>
-void logger(std::format_string<Args...> fmt, Args&&... args)
+void 
+logger(std::format_string<Args...> fmt, Args&&... args)
 {
-    if constexpr (GLOBAL_DEBUG)
-    {
+#ifdef GLOBAL_DEBUG
         if (verbose)
         {
             print(std::clog, fmt, std::forward<Args>(args)...);
             std::clog.flush();
         }
-    }
+#endif
 }
 
 template<class ...Args>
-void loggerln(std::format_string<Args...> fmt, Args&&... args)
+void 
+loggerln(std::format_string<Args...> fmt, Args&&... args)
 {
-    if constexpr (GLOBAL_DEBUG)
-    {
+#ifdef GLOBAL_DEBUG
         if (verbose)
         {
             println(std::clog, fmt, std::forward<Args>(args)...);
             std::clog.flush();
         }
-    }
+#endif
 }
 
 
