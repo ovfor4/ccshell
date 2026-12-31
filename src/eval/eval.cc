@@ -58,7 +58,8 @@ eval(const string &s)
         return;
     }
 
-    eval_node(lexer_instance, 0, ground_t::FORE);
+    ground = ground_t::FORE;
+    eval_node(lexer_instance, 0);
     return;
 }
 
@@ -66,7 +67,7 @@ eval(const string &s)
  * fork and register job
  */
 int 
-fork_n_job(const std::string &cmdline, ground_t ground)
+fork_n_job(const std::string &cmdline)
 {
     loggerln("fork_n_job: {}", cmdline);
 
@@ -127,6 +128,14 @@ fork_n_job(const std::string &cmdline, ground_t ground)
         sigprocmask(SIG_SETMASK, &prev_with_sigchld_blocked, NULL);
         waitfg(pid);
     }
+    else
+    {
+        /* 
+         * async can be "used" once only,
+         * because only 1 should be waited
+         */
+        ground = ground_t::FORE;
+    }
 
     /* restore signals */
     sigprocmask(SIG_SETMASK, &prev, NULL); 
@@ -140,18 +149,18 @@ fork_n_job(const std::string &cmdline, ground_t ground)
  * returns return value of command
  */
 int 
-eval_node(const T_lexer &lexer, size_t i, ground_t ground)
+eval_node(const T_lexer &lexer, size_t i)
 {
     /* subshell */
     if (lexer.ast[i].subshell)
     {
-        pid_t pid = fork_n_job("__SUBSHELL__", ground);
+        pid_t pid = fork_n_job("__SUBSHELL__");
 
         /* child */
         if (pid == 0)
         {
             /* don't flush again */
-            _exit(eval_body(lexer, i, ground_t::FORE));
+            _exit(eval_body(lexer, i));
         }
 
         /* parent */
@@ -161,7 +170,7 @@ eval_node(const T_lexer &lexer, size_t i, ground_t ground)
     }
 
     /* normal */
-    return eval_body(lexer, i, ground);
+    return eval_body(lexer, i);
 }
 
 /*
@@ -169,18 +178,19 @@ eval_node(const T_lexer &lexer, size_t i, ground_t ground)
  * and check token types
  */
 int 
-eval_body(const T_lexer &lexer, size_t i, ground_t ground)
+eval_body(const T_lexer &lexer, size_t i)
 {
     auto &cur = lexer.ast[i];
     if (cur.token_type == TEXT)
     {
-        return eval_cmd(cur.command_text, ground);
+        return eval_cmd(cur.command_text);
     }
     
     if (cur.token_type == ASYNC)
     {
         loggerln("eval_body: ASYNC");
-        eval_node(lexer, cur.left, ground_t::BACK);
+        ground = ground_t::BACK;
+        eval_node(lexer, cur.left);
         /* async always returns 0 */
         return 0;
     }
@@ -188,7 +198,7 @@ eval_body(const T_lexer &lexer, size_t i, ground_t ground)
     int ret = -1;
     if (cur.left != string::npos)
     {
-        ret = eval_node(lexer, cur.left, ground_t::FORE);
+        ret = eval_node(lexer, cur.left);
     }
     if (cur.right != string::npos)
     {
@@ -196,7 +206,7 @@ eval_body(const T_lexer &lexer, size_t i, ground_t ground)
             (cur.token_type == LOGIC_AND && ret == 0) || 
             (cur.token_type == LOGIC_OR && ret != 0) ||
             (cur.token_type == SEMICOLON))
-            return eval_node(lexer, cur.right, ground_t::FORE);
+            return eval_node(lexer, cur.right);
         
         /* if right child isn't executed, left return value is returned */
         return ret;
@@ -209,7 +219,7 @@ eval_body(const T_lexer &lexer, size_t i, ground_t ground)
  * return value of child ("actual command") is returned
  */
 int 
-eval_cmd(const std::string &s, ground_t ground)
+eval_cmd(const std::string &s)
 {
     __attribute__((cleanup(cleanup_free_argv))) char **argv = parseline(s);
     if (argv == nullptr || argv[0] == nullptr)
@@ -220,7 +230,7 @@ eval_cmd(const std::string &s, ground_t ground)
     if (exe_bultin_command(argv)) return 0;
 
     /* external command */
-    pid_t pid = fork_n_job(s, ground);
+    pid_t pid = fork_n_job(s);
 
     /* child */
     if (pid == 0)

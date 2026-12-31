@@ -20,11 +20,13 @@ struct T_pipe
 };
 inline T_pipe T_pipe_not_pipe;
 
+inline ground_t ground = ground_t::FORE;
+
 void eval(const std::string &s);
-int eval_node(const T_lexer &lexer, size_t i, ground_t ground);
-int eval_body(const T_lexer &lexer, size_t i, ground_t ground);
-int eval_cmd(const std::string &s, ground_t ground);
-int fork_n_job(const std::string &cmdline, ground_t ground);
+int eval_node(const T_lexer &lexer, size_t i);
+int eval_body(const T_lexer &lexer, size_t i);
+int eval_cmd(const std::string &s);
+int fork_n_job(const std::string &cmdline);
 void eval_err(int err);
 
 }
