@@ -58,7 +58,7 @@ AC_CHECK_TYPES([ptrdiff_t])
 # Checks for library functions.
 AC_FUNC_FORK
 AC_FUNC_MALLOC
-AC_CHECK_FUNCS([atexit dup2 getcwd gethostname gettimeofday memmove select strerror strrchr strstr])
+AC_CHECK_FUNCS([atexit dup2 getcwd gethostname gettimeofday memmove select strerror strrchr strstr pipe2])
 
 AC_CONFIG_FILES([Makefile])
 AC_OUTPUT
